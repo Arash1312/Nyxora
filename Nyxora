@@ -8,7 +8,9 @@ Nyxora is a modern open-source project focused on performance, simplicity, and s
 - Easy integration
 - Cross-platform support
 - Well-documented API
-
+    print(f"CPU Usage    : {psutil.cpu_percent(interval=1)}%")
+    print(f"Memory Usage : {psutil.virtual_memory().percent}%")
+    print(f"Disk Usage   : {psutil.disk_usage('/').percent}%")
 ## Installation
 
 ```bash
