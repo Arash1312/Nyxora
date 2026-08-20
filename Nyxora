@@ -36,3 +36,8 @@ if __name__ == "__main__":
         display_stats()
         print()
         time.sleep(2)
+
+def display_stats():
+    print("=" * 50)
+    print(f"CodePulse - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print("=" * 50)
