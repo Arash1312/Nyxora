@@ -1,43 +1,111 @@
-# Nyxora
+"""
+NEXO
+Minimal Secure ID Generator
+Author: YourName
 
-Nyxora is a modern open-source project focused on performance, simplicity, and scalability.
+A lightweight utility for generating compact, URL-safe,
+human-readable identifiers.
 
-## Features
-- Clean and modular architecture
-- Fast and lightweight
-- Easy integration
-- Cross-platform support
-- Well-documented API
-    print(f"CPU Usage    : {psutil.cpu_percent(interval=1)}%")
-    print(f"Memory Usage : {psutil.virtual_memory().percent}%")
-    print(f"Disk Usage   : {psutil.disk_usage('/').percent}%")
-## Installation
+Python 3.10+
+"""
 
-```bash
-git clone https://github.com/your-username/nyxora.git
-cd nyxora
-import psutil
-import time
-from datetime import datetime
+from __future__ import annotations
 
-def display_stats():
-    print("=" * 50)
-    print(f"CodePulse - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("=" * 50)
+import secrets
+import string
+from dataclasses import dataclass
 
-    print(f"CPU Usage    : {psutil.cpu_percent(interval=1)}%")
-    print(f"Memory Usage : {psutil.virtual_memory().percent}%")
-    print(f"Disk Usage   : {psutil.disk_usage('/').percent}%")
-    print(f"Boot Time    : {datetime.fromtimestamp(psutil.boot_time())}")
-    print(f"CPU Usage    : {psutil.cpu_percent(interval=1)}%")
-    print(f"Memory Usage : {psutil.virtual_memory().percent}%")
+
+@dataclass(frozen=True)
+class NexoConfig:
+    length: int = 16
+    lowercase: bool = True
+    uppercase: bool = True
+    numbers: bool = True
+
+
+class Nexo:
+    """Compact secure identifier generator."""
+
+    def __init__(self, config: NexoConfig | None = None) -> None:
+        self.config = config or NexoConfig()
+
+        if self.config.length < 4:
+            raise ValueError("ID length must be at least 4.")
+
+        self._validate_charset()
+
+    def _validate_charset(self) -> None:
+        charset = ""
+
+        if self.config.lowercase:
+            charset += string.ascii_lowercase
+
+        if self.config.uppercase:
+            charset += string.ascii_uppercase
+
+        if self.config.numbers:
+            charset += string.digits
+
+        if not charset:
+            raise ValueError("At least one character set must be enabled.")
+
+    @property
+    def charset(self) -> str:
+        chars = ""
+
+        if self.config.lowercase:
+            chars += string.ascii_lowercase
+
+        if self.config.uppercase:
+            chars += string.ascii_uppercase
+
+        if self.config.numbers:
+            chars += string.digits
+
+        return chars
+
+    def generate(self) -> str:
+        """Generate a cryptographically secure random ID."""
+        return "".join(
+            secrets.choice(self.charset)
+            for _ in range(self.config.length)
+        )
+
+    def generate_many(self, count: int = 5) -> list[str]:
+        """Generate multiple unique IDs."""
+        if count < 1:
+            raise ValueError("Count must be greater than zero.")
+
+        results: set[str] = set()
+
+        while len(results) < count:
+            results.add(self.generate())
+
+        return list(results)
+
+
+def main() -> None:
+    nexo = Nexo(
+        NexoConfig(
+            length=20,
+            lowercase=True,
+            uppercase=True,
+            numbers=True,
+        )
+    )
+
+    print("NEXO")
+    print("-" * 24)
+
+    for identifier in nexo.generate_many(5):
+        print(identifier)
+
+
 if __name__ == "__main__":
-    while True:
-        display_stats()
-        print()
-        time.sleep(2)
-
-def display_stats():
-    print("=" * 50)
-    print(f"CodePulse - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("=" * 50)
+    main()
+NEXO/
+├── nexo.py
+├── README.md
+├── LICENSE
+└── .gitignore
